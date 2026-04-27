@@ -1,0 +1,531 @@
+---
+title: "Estimating hoarding disorder prevalence using the Network Scale-Up Method"
+author: "Prof. Thomas Pollet, Northumbria University (thomas.pollet@northumbria.ac.uk)"
+date: "`r format(Sys.Date())` | [disclaimer](http://tvpollet.github.io/disclaimer)"
+output:
+  xaringan::moon_reader:
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+csl: evolution-and-human-behavior.csl
+bibliography: "references.bib"
+---
+
+
+```{r eval=F, echo=F}
+# This chunk checks the bibtex for errors... .
+lines <- readLines("references.bib")
+bib_text <- paste(lines, collapse = "\n")
+
+# Split into entries
+entries <- stringr::str_extract_all(bib_text, "@\\w+\\{[^@]+")[[1]]
+
+for (i in seq_along(entries)) {
+  open_b <- stringr::str_count(entries[i], "\\{")
+  close_b <- stringr::str_count(entries[i], "\\}")
+  if (open_b != close_b) {
+    # Extract the citekey
+    key <- stringr::str_extract(entries[i], "@\\w+\\{([^,]+)", group = 1)
+    cat(sprintf("Entry %d [%s]: { = %d, } = %d (diff = %+d)\n", 
+                i, key, open_b, close_b, open_b - close_b))
+  }
+}
+BibOptions(check.entries = FALSE, 
+           bib.style = "authoryear",
+           style = "markdown", 
+           sorting = "none")
+
+bib <- ReadBib("references.bib")
+for (i in seq_along(bib)) {
+  tryCatch({
+    format(bib[[i]])
+  }, error = function(e) {
+    cat("Problem entry:", names(bib)[i], "\n")
+    cat("Author field:", as.character(bib[[i]]$author), "\n\n")
+  })
+}
+```
+
+
+```{r setup, include=FALSE}
+library(xaringanExtra)
+options(htmltools.dir.version = FALSE)
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r xaringan-logo, echo=FALSE}
+xaringanExtra::use_logo("NU2.png")
+```
+
+```{r xaringan-tile-view, echo=FALSE}
+xaringanExtra::use_tile_view()
+```
+
+```{r load_refs, echo=FALSE, cache=FALSE, warning=F, results='hide', message=F}
+# need helper file.
+source(here::here("helper.R"))
+library(RefManageR)
+BibOptions(check.entries = FALSE, 
+           bib.style = "authoryear", 
+           style = "markdown",
+           dashed = TRUE)
+file.name <- "references.bib"
+bib <- ReadBib(file.name, check = FALSE)
+```
+
+
+## Outline
+
+* The problem: How prevalent is hoarding disorder in the UK?
+
+--
+
+* Why existing approaches fall short
+
+--
+
+* The Network Scale-Up Method (NSUM)
+
+--
+
+* Why hoarding is a good NSUM candidate
+
+--
+
+* Proposed study design
+
+--
+
+* Funding and collaboration
+
+```{r, simple, out.width = "250px", echo=FALSE, fig.align='center'}
+knitr::include_graphics("https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExemVpdGc3M2ppd2ZkOG9mMHo2bGhlc3dpOG0zdDJlYTBmdWVvd2hsdCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MeJ4mT0bgWxSOqDP0h/giphy.gif")
+```
+
+
+---
+## Hoarding disorder: A brief overview
+
+* Recognised as a standalone diagnosis in DSM-5 `r Citep(bib, "APA2013")`, separated from OCD `r Citep(bib, c("Mataix-Cols2010", "Pertusa2010"))`
+
+--
+
+* Persistent difficulty discarding possessions, resulting in clutter that compromises the intended use of living spaces `r Citep(bib, c("Frost1996", "Steketee2003"))`
+
+--
+
+* Associated with significant "problems". For example: fire risk, falls, pest infestations, social isolation, self-neglect `r Citep(bib, c("Tolin2008", "Frost2004"))`.
+
+--
+
+* Tends to increase with age, with onset typically in adolescence -- but clinical severity peaking in older adulthood `r Citep(bib, c("Cath2017", "Samuels2008"))`
+
+---
+## The prevalence problem
+
+* Existing estimates range from **2-6%** of the adult population `r Citep(bib, "Postlethwaite2019")`
+
+--
+
+* Most estimates derive from self-report screening instruments: the Savings Inventory-Revised, the Clutter Image Rating `r Citep(bib, "Frost2008SIR")`
+
+--
+
+* But: people with hoarding problems often have **limited insight** into the severity of their situation `r Citep(bib, c("Steketee2003", "Frost2011"))` → underreporting in surveys!
+
+--
+
+* **No reliable UK-specific prevalence estimate exists.** The most-cited UK figure comes from a twin study `r Citep(bib, "Iervolino2009")` using a non-clinical screening measure.
+
+
+```{r, out.width = "200px", echo=FALSE, fig.align='center'}
+knitr::include_graphics("https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExbTJ4Mmttb3o2Yng5aXIxb3BveDlmcXo5N3hhd3hzZ251cDIzNWtvNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT5LMJ8ay1bH2EoJ2g/giphy.gif")
+```
+
+
+???
+* Meta-analytic estimate of around 2%
+* Opportunity sample -- 2% prevalence - found greater prevalence in men than women.
+
+
+
+---
+## Existing data records... 
+
+* **No register of people who hoard.** No administrative dataset captures this population.
+
+--
+
+* **GP records**: Patients rarely present hoarding as their primary complaint.
+
+--
+
+* **Mental health services**: Only see the tip of the iceberg? -- people referred (usually by others) after crisis.
+
+--
+
+* **Fire services / Environmental health**: Capture only severe cases that generate fire risk assessments, complaints, or actual fires?
+
+--
+
+* **Housing associations**: Miss owner-occupiers and private renters.
+
+--
+
+→ We are relying on self-report from a population with limited insight, or counting only the most severe cases that come to professional attention. → problem!
+
+
+```{r, out.width = "200px", echo=FALSE, fig.align='center'}
+knitr::include_graphics("https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYmRsOXI0dGFsNjYxemJyaWN2YjI5Mmh2Z3ZoNnN3dTJ3MTU3dnA1NyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o6Mb3suz7pLr4zaAo/giphy.gif")
+```
+---
+## What is the Network Scale-Up Method?
+
+A survey-based technique for estimating the size of hard-to-count populations `r Citep(bib, c("Killworth1998a", "McCarty2001"))`: e.g., HIV+ population, Intravenous drug users, etc.
+
+--
+
+**Core logic**: Ask a representative sample of the general population _"How many people do you know who [have characteristic X]?"_
+
+--
+
+**Step 1: Estimate personal network size**: Use responses to questions about populations of known size ("How many Nicks do you know?", "How many nurses do you know?",... .)
+
+--
+
+$$\hat{d}_i = \frac{\sum_{k=1}^{K} y_{ik}}{\sum_{k=1}^{K} N_k} \times N$$
+
+where $y_{ik}$ = respondent $i$'s count for known subpopulation $k$ (e.g., Davids, nurses), $N_k$ = true size of that subpopulation, $K$ = number of calibration items, and $N$ = total population.
+
+???
+
+
+---
+## Network scale up method (continued... )
+
+**Step 2: Estimate hidden population size**: Scale up responses about the target population using these estimated network sizes.
+
+--
+
+$$\hat{N}_h = \frac{\sum_{i=1}^{n} y_{ih}}{\sum_{i=1}^{n} \hat{d}_i} \times N$$
+
+where $y_{ih}$ = respondent $i$'s count of people in hidden population $h$ (e.g., people who hoard).
+
+```{r, out.width = "300px", echo=FALSE, fig.align='center'}
+knitr::include_graphics("https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExazl3Z2Q0OGhmODFiM21oamtvZnR6bmo3a2d0cWwxZDl2ZWRmeWdrYyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/qGrQYPWhKoKNzI40Zy/giphy.gif")
+```
+
+
+
+---
+## NSUM: Key developments
+
+* **Overdispersed models** accounting for non-random mixing between respondents and subpopulations `r Citep(bib, "Zheng2006")`
+
+--
+
+* **Bayesian estimation** with barrier and transmission effects `r Citep(bib, c("Maltiel2015", "Josephs2024"))`
+
+--
+
+* **Generalised NSUM estimator** correcting for visibility (not everyone in the hidden population is visible to their contacts) `r Citep(bib, "Feehan2016")`
+
+--
+
+* **Correlated models** capturing dependencies between subpopulations `r Citep(bib, "Laga2021")`
+
+--
+
+* Applied extensively in the US, Iran, Brazil, China, Rwanda, and recently the Netherlands `r Citep(bib, "Volker2025")` and Spain `r Citep(bib, c("Lubbers2019", "Lubbers2025"))`
+
+--
+
+* **Never applied in the UK.** (At least that is what my googling tells me... .)
+
+---
+## Why hoarding is a good NSUM candidate
+
+**1. The behaviour is physically observable** `r Citep(bib, "Snowdon2012")`
+
+--
+
+Hoarding manifests in the physical environment. Acquaintances who have visited someone's home can _see_ it. (even better than other hidden populations, e.g., intravenous drug use).
+
+--
+
+→ Even the _avoidance_ of home visits (never being invited in) is a social signal.
+
+--
+
+**2. We can have a definition which captures the problem.**
+
+--
+
+e.g.: _"How many people do you know whose home is so full of clutter and possessions that it seriously interferes with their ability to use their rooms normally — for example, they can't cook in their kitchen, sleep in their bedroom, or have visitors because of the amount of stuff?"_
+
+--
+
+→ Maps onto DSM-5 functional impairment criterion `r Citep(bib, "APA2013")` without requiring respondents to make a clinical diagnosis.
+
+---
+## Why hoarding is a good NSUM candidate (cont.)
+
+**3. Genuinely hidden from administrative systems**
+
+--
+
+No register, underdiagnosed, fragmented across fire, health, housing, and social care services. Existing self-report measures are undermined by the insight problem.
+
+--
+
+**4. Asking _others_ sidesteps the insight problem**
+
+--
+
+NSUM asks acquaintances who have observed the living situation — not the person themselves. This bypasses the core limitation of self-report prevalence surveys for hoarding.
+
+--
+
+**5. Age concentration may aid visibility**
+
+--
+
+Hoarding is concentrated in older adults `r Citep(bib, "Cath2017")`. who tend to have stable, long-standing networks — meaning their contacts have had more opportunity to observe their living situation over time. This may improve the visibility factor compared to hidden populations concentrated among more mobile demographics. **But**: long-standing avoidance of home visits works against this.
+
+---
+## Proposed design: Overview
+
+A **two-sample design**:
+
+--
+
+**Sample 1: General population survey** (n ≈ 1,000--2,000)
+
+* Nationally representative online panel (YouGov or equivalent)
+* ~25 NSUM calibration items (names + group memberships) to estimate personal network size
+* Target question(s) on hoarding
+* Demographics
+
+--
+
+**Sample 2: Supplementary clinical/community sample** (n ≈ 100--150)
+
+* People with known hoarding problems recruited via fire services, environmental health, NHS community mental health teams, hoarding support groups, social workers, housing associations,... ?
+* Purpose: estimate the **visibility factor**: what proportion of a hoarder's contacts are aware of the problem? `r Citep(bib, "Feehan2016")`
+
+---
+## Sample 1: Calibration items
+
+**~12-15 name-based items** calibrated from ONS birth registration data + life tables to estimate living population counts `r Citep(bib, c("ClayWarner2022", "Fenoy2024"))`
+
+--
+
+**~10-12 group-membership items** using UK administrative registers (e.g., registered nurses via NMC, police officers via Home Office, postal workers via Royal Mail, people who gave birth in the last 12 months)
+
+--
+
+**UK-specific calibration challenge**: No living-population-by-first-name database equivalent to the US Social Security Administration data. Requires demographic reconstruction from ONS records.
+
+--
+
+→ Plus the **name abbreviation problem** (Elizabeth → Liz, William → Bill/Will): a UK-specific issue essentially unaddressed in the existing literature.
+
+---
+## Sample 2: The visibility factor
+
+**Two-part question** for the supplementary sample:
+
+--
+
+_"Of the people who know you well enough to contact you, roughly how many have been inside your home in the past two years?"_
+
+--
+
+_"Of those who have been inside your home, how many do you think are aware that the clutter is a significant problem?"_
+
+--
+
+**Access rate** × **Recognition rate** = **Visibility factor**
+
+--
+
+This captures the _avoidance_ pathway too: if most contacts have not been inside the home, this is informative about access restriction --> even if those contacts suspect something is wrong.
+
+???
+the multiplicative formulation assumes conditional independence between access and recognition — i.e., that whether someone recognises hoarding given they've been inside doesn't depend on the overall access rate. This may not hold: contacts who visit more frequently may also be closer to the person and more likely to notice the problem, and severity simultaneously restricts access while making the problem more obvious to those who do get in. An alternative is to estimate visibility as a single direct question, avoiding the decomposition entirely but losing the informative separation of structural (access) and perceptual (recognition) components.
+
+---
+## Validation strategy
+
+**Primary: Internal validation (back-estimation)** `r Citep(bib, "Habecker2015")`
+
+--
+
+Hold out each known subpopulation in turn, treat as unknown, estimate its size from the remaining calibration items, and compare to the known truth. This is the _standard_ NSUM validation and directly tests whether the calibration is working.
+
+--
+
+**Uncertainty quantification: Bootstrap confidence intervals**
+
+--
+
+Resample respondents with replacement (10,000 times) to get CIs around the prevalence estimate. Standard in the NSUM literature `r Citep(bib, c("Feehan2016", "Maltiel2015"))`.
+
+--
+
+**Robustness check: Split-half comparison**
+
+--
+
+Estimate prevalence in two random halves of the sample independently. A sanity check rather than a core test. With a moderately rare outcome (~3-4%), half-sample estimates will be noisier, so some divergence is expected.
+
+--
+
+**Sensitivity analyses**: Vary the visibility correction, compare basic vs. generalised estimator, examine robustness to item selection.
+
+---
+## What would the estimate tell us?
+
+**Policy-relevant outputs:**
+
+--
+
+* First network-based UK prevalence estimate for hoarding disorder - bypassing the insight problem that limits self-report data.
+
+--
+
+* **Demographic signal**: Can examine whether _respondent_ demographics (age, region, etc.) predict reporting more hoarders in one's network → _indirect evidence_ about where hoarding concentrates.
+
+--
+
+* **Service planning**: Fire services can predict caseloads. Housing associations can justify support workers. Adult social care can plan self-neglect interventions, etc.
+
+--
+
+* **Comparison with self-report estimates**: If the NSUM estimate differs substantially from the 2-6% self-report range, that itself is informative about the insight gap.
+
+???
+Note: NSUM does not directly decompose prevalence by the _hoarders'_ demographics without additional design features (e.g., follow-up questions about contacts' characteristics).
+
+
+---
+## Methodological contributions
+
+This study would deliver:
+
+--
+
+* **First UK NSUM calibration**: the item set, demographic reconstruction procedure, and back-estimation validation are publishable independently as a methods paper.
+
+--
+
+* **First application of NSUM to hoarding disorder**: novel target population for the method, internationally.
+
+--
+
+* **Documentation of UK-specific challenges**: the name abbreviation problem, the absence of a living-population-by-first-name database, and the calibration workaround.
+
+--
+
+* **Template for further UK applications?** → e.g., hidden homelessness.
+
+---
+## Potential challenges
+
+**Threshold subjectivity**: When does clutter become "problematic"? Concrete examples help but a grey zone between "messy" and "pathologically hoarded" remains. Images from validated scale?
+
+--
+
+**Home access post-COVID**: People visit each other's homes less than they used to. Reduced home access reduces the effective visibility factor.
+
+--
+
+**Supplementary sample may skew severe**: Recruits from population at the severe end. Their visibility may be higher than moderate hoarders → potential downward bias on prevalence estimate.
+
+--
+
+**Stigma may suppress reporting**: Respondents may be reluctant to classify contacts as having a hoarding problem → e.g., loyalty or uncertainty about severity.
+
+--
+
+→ These are real but manageable and no worse than issues facing most NSUM applications (e.g., intravenous drug use).
+
+---
+## Summary
+
+* Hoarding disorder prevalence in the UK is poorly estimated. Existing approaches are limited by the insight problem (self-report) or capture only the most severe cases (administrative data).
+
+--
+
+* NSUM offers a genuinely different approach: asking _other people_ what they have observed.
+
+--
+
+* Hoarding is a strong NSUM candidate: physically observable, definitionally concrete, genuinely hidden from administrative systems.
+
+--
+
+* The study would deliver the first UK NSUM calibration, the first network-based hoarding prevalence estimate, and a template for further applications on hidden populations?
+
+```{r, out.width = "250px", echo=FALSE, fig.align='center'}
+knitr::include_graphics("https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExcjkxNGhqMmQ0NHJjbTcxdnd0ejR6N3JweWR2bngyOWg1ejRldGV6dyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ZF8GoFOeBDwHFsVYqt/giphy.gif")
+```
+
+---
+## Acknowledgements
+
+**AI declaration**:  The author(s) have made use of AI tools ([Claude Opus 4.6](https://www.anthropic.com/news/claude-opus-4-6)) to help develop and improve the presentation. In all cases, the author(s) made the final decision and take(s) full responsibility.
+
+Slides were built with [Xaringan](https://github.com/yihui/xaringan) and [XaringanExtra](https://pkg.garrickadenbuie.com/xaringanExtra/). Many thanks to those building packages and supporting the (open source) [R](https://www.r-project.org/) eco-system.
+
+You for listening!
+
+```{r, out.width = "400px", echo=FALSE, fig.align='center'}
+knitr::include_graphics("https://media.giphy.com/media/10avZ0rqdGFyfu/giphy.gif")
+```
+
+---
+## References and further reading (errors = blame RefManageR)
+
+```{r, 'refs', results='asis', echo=FALSE, warning=F}
+PrintBibliography(bib, start=1, end=5)
+```
+
+---
+## More references
+
+```{r, 'refs_2', results='asis', echo=FALSE, warning=F}
+PrintBibliography(bib, start=6, end=10)
+```
+
+---
+## More references 2
+
+```{r, 'refs_3', results='asis', echo=FALSE, warning=F}
+PrintBibliography(bib, start=11, end=15)
+```
+
+---
+## More references 3
+
+```{r, 'refs_4', results='asis', echo=FALSE, warning=F}
+PrintBibliography(bib, start=16, end=20)
+```
+
+---
+## More references 4
+
+```{r, 'refs_5', results='asis', echo=FALSE, warning=F}
+PrintBibliography(bib, start=21, end=25)
+```
+
+---
+## More references 5
+
+```{r, 'refs_6', results='asis', echo=FALSE, warning=F}
+PrintBibliography(bib, start=26, end=30)
+```
+
+
